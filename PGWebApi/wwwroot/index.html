@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        /* ── Login Screen ── */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        }
+
+        .login-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .login-card .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-card .logo h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #a78bfa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+        }
+
+        .login-card .logo p {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .login-field {
+            margin-bottom: 18px;
+        }
+
+        .login-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .login-field input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .login-field input:focus {
+            outline: none;
+            border-color: #818cf8;
+        }
+
+        .login-error {
+            color: #f87171;
+            font-size: 0.85rem;
+            text-align: center;
+            min-height: 20px;
+            margin-bottom: 8px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+        }
+
+        /* ── Main App ── */
+        #appScreen { display: none; min-height: 100vh; }
+
+        .navbar {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 0 30px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar .brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .navbar .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .navbar .user-badge {
+            background: #334155;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            border-color: #f87171;
+            color: #f87171;
+        }
+
+        .main-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 18px 24px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .stat-icon.purple { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .stat-icon.green { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        .stat-icon.red { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .stat-info p {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Action Bar ── */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .action-bar h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .action-btns { display: flex; gap: 10px; }
+
+        .btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+        .btn-primary:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.3); }
+        .btn-ghost { background: #334155; color: #cbd5e1; }
+        .btn-ghost:hover { background: #475569; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { box-shadow: 0 4px 16px rgba(220,38,38,0.3); }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-cancel { background: #475569; color: #cbd5e1; }
+        .btn-edit { background: #2563eb; color: white; }
+
+        /* ── Table ── */
+        .table-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 14px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid #334155;
+        }
+
+        tbody td {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+            font-size: 0.92rem;
+            color: #cbd5e1;
+        }
+
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: rgba(99, 102, 241, 0.04); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .id-cell {
+            font-weight: 600;
+            color: #a78bfa;
+            font-size: 0.9rem;
+        }
+
+        .phone-cell {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Payment Toggle ── */
+        .payment-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: #475569;
+            border-radius: 11px;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.on { background: #16a34a; }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.on::after { transform: translateX(18px); }
+
+        .toggle-label {
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .toggle-label.paid { color: #4ade80; }
+        .toggle-label.unpaid { color: #f87171; }
+
+        /* ── Action Icons ── */
+        .row-actions { display: flex; gap: 6px; justify-content: center; }
+
+        .row-action {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #334155;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            transition: all 0.15s;
+        }
+
+        .row-action:hover { background: #334155; }
+        .row-action.view:hover { color: #818cf8; border-color: #818cf8; }
+        .row-action.edit:hover { color: #fbbf24; border-color: #fbbf24; }
+        .row-action.delete:hover { color: #f87171; border-color: #f87171; }
+
+        /* ── Modals ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-backdrop.active { display: flex; }
+
+        .modal {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 28px;
+            width: 95%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: translateY(-20px) scale(0.97); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #818cf8;
+        }
+
+        .form-group input[readonly] {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-group .error-text {
+            color: #f87171;
+            font-size: 0.78rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-group.has-error input { border-color: #f87171; }
+        .form-group.has-error .error-text { display: block; }
+
+        .form-group select option { background: #1e293b; color: #e2e8f0; }
+
+        .id-preview {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #334155;
+        }
+
+        /* ── Confirm Modal ── */
+        .confirm-modal .modal { max-width: 400px; text-align: center; }
+        .confirm-modal .modal p { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; }
+        .confirm-modal .modal .confirm-detail { color: #64748b; font-size: 0.85rem; margin-bottom: 16px; }
+        .confirm-modal .modal-actions { justify-content: center; }
+
+        /* ── Details Modal ── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 8px 14px;
+            margin-top: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding-top: 2px;
+        }
+
+        .detail-value {
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            word-break: break-word;
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            z-index: 2000;
+            animation: toastIn 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            font-family: inherit;
+        }
+
+        .toast-success { background: #16a34a; }
+        .toast-error { background: #dc2626; }
+
+        @keyframes toastIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: #64748b; }
+        .empty-state h3 { font-size: 1.1rem; margin-bottom: 6px; color: #94a3b8; }
+        .loading { text-align: center; padding: 40px; color: #64748b; }
+
+        /* ── Responsive ── */
+        @media (max-width: 700px) {
+            .stats-bar { flex-direction: column; }
+            .action-bar { flex-direction: column; gap: 10px; }
+            thead th, tbody td { padding: 10px 12px; font-size: 0.82rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════ LOGIN SCREEN ═══════════ -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <div class="logo">
+                <h1>SRI LAKSHMI SRIJA LADIES HOSTEL</h1>
+                <p>User Management System</p>
+            </div>
+            <div class="login-field">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off">
+            </div>
+            <div class="login-field">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password">
+            </div>
+            <div class="login-error" id="loginError"></div>
+            <button class="login-btn" onclick="doLogin()">Sign In</button>
+        </div>
+    </div>
+
+    <!-- ═══════════ MAIN APP ═══════════ -->
+    <div id="appScreen">
+        <nav class="navbar">
+            <div class="brand">SRI LAKSHMI SRIJA LADIES HOSTEL</div>
+            <div class="nav-right">
+                <div class="user-badge" id="userBadge">&#9787; admin</div>
+                <button class="logout-btn" onclick="doLogout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Stats -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-icon purple">&#9782;</div>
+                    <div class="stat-info">
+                        <h3 id="statTotal">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">&#10004;</div>
+                    <div class="stat-info">
+                        <h3 id="statPaid">0</h3>
+                        <p>Paid</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">&#10008;</div>
+                    <div class="stat-info">
+                        <h3 id="statUnpaid">0</h3>
+                        <p>Unpaid</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <h2>Users</h2>
+                <div class="action-btns">
+                    <button class="btn btn-primary" onclick="openCreateModal()">+ Add User</button>
+                    <button class="btn btn-ghost" onclick="loadUsers()">&#8635; Refresh</button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fullname</th>
+                            <th>Phone Number</th>
+                            <th>Join Date</th>
+                            <th>Payment</th>
+                            <th style="text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="5" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ CREATE/EDIT MODAL ═══════════ -->
+    <div class="modal-backdrop" id="formModal">
+        <div class="modal">
+            <h2 id="formTitle">Add User</h2>
+            <div class="id-preview" id="idPreview">Fullname: <span id="idPreviewText">--</span></div>
+            <form id="userForm" onsubmit="return false;">
+                <input type="hidden" id="formMode" value="create">
+                <input type="hidden" id="editingId" value="">
+
+                <div class="form-group" id="surnameGroup">
+                    <label>Surname * (alphabets only)</label>
+                    <input type="text" id="inputSurname" required placeholder="Surname" oninput="filterAlpha(this); updateIdPreview()">
+                    <div class="error-text">Surname must contain only alphabets</div>
+                </div>
+                <div class="form-group" id="nameGroup">
+                    <label>Name * (alphabets only)</label>
+                    <input type="text" id="inputName" required placeholder="Name" oninput="filterAlpha(this); updateIdPreview()">
+                    <div class="error-text">Name must contain only alphabets</div>
+                </div>
+                <div class="form-group" id="phoneGroup">
+                    <label>Phone Number * (10 digits)</label>
+                    <input type="text" id="inputPhone" required placeholder="10 digit number"
+                           maxlength="10" oninput="validatePhoneInput(this)">
+                    <div class="error-text">Phone number must be exactly 10 digits</div>
+                </div>
+                <div class="form-group">
+                    <label>Address *</label>
+                    <input type="text" id="inputAddress" required placeholder="Address">
+                </div>
+                <div class="form-group">
+                    <label>Join Date *</label>
+                    <input type="date" id="inputJoinDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select id="inputPaid">
+                        <option value="false">Unpaid</option>
+                        <option value="true">Paid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Aadhar Image</label>
+                    <input type="file" id="inputAadhar" accept="image/*,.pdf">
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-cancel" type="button" onclick="closeFormModal()">Cancel</button>
+                    <button class="btn btn-primary" type="button" onclick="submitForm()">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════ DETAILS MODAL ═══════════ -->
+    <div class="modal-backdrop" id="detailsModal">
+        <div class="modal">
+            <h2>User Details</h2>
+            <div class="detail-grid" id="detailsContent"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ CONFIRM MODAL ═══════════ -->
+    <div class="modal-backdrop confirm-modal" id="confirmModal">
+        <div class="modal">
+            <h2 id="confirmTitle">Confirm</h2>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="confirm-detail" id="confirmDetail"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirmedAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/users';
+        const CREDS = { username: 'sasidhar', password: '0000' };
+        let users = [];
+        let pendingAction = null;
+
+        // ─── Login ───────────────────────────────────────────
+        function doLogin() {
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value;
+            if (u === CREDS.username && p === CREDS.password) {
+                sessionStorage.setItem('loggedIn', 'true');
+                sessionStorage.setItem('user', u);
+                showApp();
+            } else {
+                document.getElementById('loginError').textContent = 'Invalid username or password';
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') {
+                doLogin();
+            }
+        });
+
+        function doLogout() {
+            sessionStorage.removeItem('loggedIn');
+            sessionStorage.removeItem('user');
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appScreen').style.display = 'block';
+            document.getElementById('userBadge').innerHTML = `&#9787; ${sessionStorage.getItem('user')}`;
+            loadUsers();
+        }
+
+        // Auto-login if session exists
+        if (sessionStorage.getItem('loggedIn') === 'true') {
+            showApp();
+        }
+
+        // ─── Load Users ──────────────────────────────────────
+        async function loadUsers() {
+            try {
+                const res = await fetch(API_BASE);
+                if (!res.ok) throw new Error('Failed to fetch users');
+                users = await res.json();
+                renderTable();
+                updateStats();
+            } catch (err) {
+                showToast(err.message, 'error');
+                document.getElementById('usersTableBody').innerHTML =
+                    '<tr><td colspan="5" class="empty-state"><h3>Error loading users</h3></td></tr>';
+            }
+        }
+
+        function updateStats() {
+            const paid = users.filter(u => u.isPaid).length;
+            document.getElementById('statTotal').textContent = users.length;
+            document.getElementById('statPaid').textContent = paid;
+            document.getElementById('statUnpaid').textContent = users.length - paid;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('usersTableBody');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><h3>No users found</h3><p>Click "+ Add User" to get started.</p></td></tr>';
+                return;
+            }
+
+            // Sort: unpaid first (ascending by joinDate), then paid (ascending by nextPaymentDate)
+            const sorted = [...users].sort((a, b) => {
+                if (a.isPaid !== b.isPaid) return a.isPaid ? 1 : -1; // unpaid first
+                if (!a.isPaid && !b.isPaid) {
+                    return new Date(a.joinDate) - new Date(b.joinDate); // oldest unpaid first
+                }
+                // both paid: sort by nextPaymentDate ascending
+                const na = a.nextPaymentDate ? new Date(a.nextPaymentDate) : new Date('9999-12-31');
+                const nb = b.nextPaymentDate ? new Date(b.nextPaymentDate) : new Date('9999-12-31');
+                return na - nb;
+            });
+
+            tbody.innerHTML = sorted.map(u => {
+                const joinStr = u.joinDate ? new Date(u.joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                let paymentHtml;
+                if (u.isPaid) {
+                    const nextDate = u.nextPaymentDate ? new Date(u.nextPaymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                    paymentHtml = `
+                        <div class="payment-toggle" onclick="togglePayment('${escapeAttr(u.id)}')">
+                            <div class="toggle-switch on"></div>
+                            <span class="toggle-label paid">Paid</span>
+                        </div>
+                        <div style="font-size:0.75rem;color:#94a3b8;margin-top:3px;">Next due: ${nextDate}</div>`;
+                } else {
+                    paymentHtml = `
+                        <div class="payment-toggle" onclick="togglePayment('${escapeAttr(u.id)}')">
+                            <div class="toggle-switch"></div>
+                            <span class="toggle-label unpaid">Unpaid</span>
+                        </div>`;
+                }
+                return `
+                <tr>
+                    <td class="id-cell">${escapeHtml(u.id)}</td>
+                    <td class="phone-cell">${escapeHtml(u.phoneNumber)}</td>
+                    <td style="font-size:0.88rem;">${joinStr}</td>
+                    <td>${paymentHtml}</td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="row-action view" title="View Details" onclick="viewDetails('${escapeAttr(u.id)}')">&#128065;</button>
+                            <button class="row-action edit" title="Edit" onclick="confirmEdit('${escapeAttr(u.id)}')">&#9998;</button>
+                            <button class="row-action delete" title="Delete" onclick="confirmDeleteUser('${escapeAttr(u.id)}')">&#128465;</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ─── Toggle Payment ──────────────────────────────────
+        async function togglePayment(id) {
+            try {
+                const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}/payment`, { method: 'PATCH' });
+                if (!res.ok) throw new Error('Failed to update payment');
+                const data = await res.json();
+                const user = users.find(u => u.id === id);
+                if (user) {
+                    user.isPaid = data.isPaid;
+                    user.nextPaymentDate = data.nextPaymentDate;
+                }
+                renderTable();
+                updateStats();
+                showToast(`Payment ${data.isPaid ? 'marked as paid' : 'marked as unpaid'}`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ─── Create Modal ────────────────────────────────────
+        function openCreateModal() {
+            document.getElementById('formMode').value = 'create';
+            document.getElementById('editingId').value = '';
+            document.getElementById('formTitle').textContent = 'Add User';
+            document.getElementById('idPreview').style.display = 'block';
+            document.getElementById('userForm').reset();
+            document.getElementById('idPreviewText').textContent = '--';
+            document.getElementById('inputJoinDate').value = new Date().toISOString().split('T')[0];
+            clearFormErrors();
+            document.getElementById('inputSurname').readOnly = false;
+            document.getElementById('inputName').readOnly = false;
+            document.getElementById('formModal').classList.add('active');
+        }
+
+        // ─── View Details ────────────────────────────────────
+        function viewDetails(id) {
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            const aadharLink = user.aadharImagePath
+                ? `<a href="/api/users/${encodeURIComponent(user.id)}/aadhar" target="_blank" style="color:#818cf8;">View Aadhar</a>`
+                : '<span style="color:#64748b;">Not uploaded</span>';
+            document.getElementById('detailsContent').innerHTML = `
+                <div class="detail-label">Fullname</div><div class="detail-value" style="color:#a78bfa;font-weight:600;">${escapeHtml(user.id)}</div>
+                <div class="detail-label">Name</div><div class="detail-value">${escapeHtml(user.name)}</div>
+                <div class="detail-label">Surname</div><div class="detail-value">${escapeHtml(user.surname)}</div>
+                <div class="detail-label">Phone</div><div class="detail-value">${escapeHtml(user.phoneNumber)}</div>
+                <div class="detail-label">Address</div><div class="detail-value">${escapeHtml(user.address)}</div>
+                <div class="detail-label">Join Date</div><div class="detail-value">${user.joinDate ? new Date(user.joinDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</div>
+                <div class="detail-label">Payment</div><div class="detail-value"><span class="toggle-label ${user.isPaid ? 'paid' : 'unpaid'}" style="font-weight:600;">${user.isPaid ? 'Paid' : 'Unpaid'}</span></div>
+                <div class="detail-label">Next Due</div><div class="detail-value">${user.nextPaymentDate ? new Date(user.nextPaymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : (user.isPaid ? '-' : 'Payment pending')}</div>
+                <div class="detail-label">Aadhar</div><div class="detail-value">${aadharLink}</div>
+                <div class="detail-label">Created</div><div class="detail-value">${new Date(user.createdAt).toLocaleString()}</div>
+                <div class="detail-label">Updated</div><div class="detail-value">${new Date(user.updatedAt).toLocaleString()}</div>
+            `;
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        // ─── Edit (with confirmation) ────────────────────────
+        function confirmEdit(id) {
+            pendingAction = () => {
+                const user = users.find(u => u.id === id);
+                if (!user) return;
+
+                document.getElementById('formMode').value = 'edit';
+                document.getElementById('editingId').value = user.id;
+                document.getElementById('formTitle').textContent = 'Edit User';
+                document.getElementById('idPreview').style.display = 'block';
+                document.getElementById('idPreviewText').textContent = user.id;
+                document.getElementById('inputSurname').value = user.surname;
+                document.getElementById('inputSurname').readOnly = false;
+                document.getElementById('inputName').value = user.name;
+                document.getElementById('inputName').readOnly = false;
+                document.getElementById('inputPhone').value = user.phoneNumber;
+                document.getElementById('inputAddress').value = user.address;
+                document.getElementById('inputJoinDate').value = user.joinDate ? user.joinDate.split('T')[0] : '';
+                document.getElementById('inputPaid').value = user.isPaid.toString();
+                clearFormErrors();
+                document.getElementById('formModal').classList.add('active');
+            };
+
+            document.getElementById('confirmTitle').textContent = 'Confirm Edit';
+            document.getElementById('confirmMessage').textContent = 'Are you sure you want to edit this user?';
+            document.getElementById('confirmDetail').textContent = `User ID: ${id}`;
+            document.getElementById('confirmBtn').textContent = 'Yes, Edit';
+            document.getElementById('confirmBtn').className = 'btn btn-edit';
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        // ─── Delete (with confirmation) ──────────────────────
+        function confirmDeleteUser(id) {
+            pendingAction = async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    if (!res.ok) {
+                        const data = await res.json();
+                        throw new Error(data.message || 'Delete failed');
+                    }
+                    showToast('User deleted successfully', 'success');
+                    await loadUsers();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            };
+
+            document.getElementById('confirmTitle').textContent = 'Confirm Delete';
+            document.getElementById('confirmMessage').textContent = 'Are you sure you want to delete this user? This cannot be undone.';
+            document.getElementById('confirmDetail').textContent = `User ID: ${id}`;
+            document.getElementById('confirmBtn').textContent = 'Yes, Delete';
+            document.getElementById('confirmBtn').className = 'btn btn-danger';
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function executeConfirmedAction() {
+            closeConfirmModal();
+            if (pendingAction) { pendingAction(); pendingAction = null; }
+        }
+
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); }
+        function closeFormModal() { document.getElementById('formModal').classList.remove('active'); }
+
+        // ─── Form Submission ─────────────────────────────────
+        async function submitForm() {
+            const mode = document.getElementById('formMode').value;
+            const surname = document.getElementById('inputSurname').value.trim();
+            const name = document.getElementById('inputName').value.trim();
+            const phone = document.getElementById('inputPhone').value.trim();
+            const address = document.getElementById('inputAddress').value.trim();
+            const joinDate = document.getElementById('inputJoinDate').value;
+            const isPaid = document.getElementById('inputPaid').value;
+            const aadharFile = document.getElementById('inputAadhar').files[0];
+
+            clearFormErrors();
+            let hasError = false;
+            if (!surname || !name || !address || !joinDate) { hasError = true; }
+            if (!/^[a-zA-Z]+$/.test(surname)) {
+                document.getElementById('surnameGroup').classList.add('has-error');
+                hasError = true;
+            }
+            if (!/^[a-zA-Z]+$/.test(name)) {
+                document.getElementById('nameGroup').classList.add('has-error');
+                hasError = true;
+            }
+            if (!/^\d{10}$/.test(phone)) {
+                document.getElementById('phoneGroup').classList.add('has-error');
+                hasError = true;
+            }
+            if (hasError) {
+                if (!/^[a-zA-Z]+$/.test(surname) || !/^[a-zA-Z]+$/.test(name)) {
+                    showToast('Name and Surname must contain only alphabets', 'error');
+                } else if (!/^\d{10}$/.test(phone)) {
+                    showToast('Phone number must be exactly 10 digits', 'error');
+                } else {
+                    showToast('Please fill all required fields', 'error');
+                }
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('Name', name);
+            formData.append('Surname', surname);
+            formData.append('PhoneNumber', phone);
+            formData.append('Address', address);
+            formData.append('JoinDate', joinDate);
+            formData.append('IsPaid', isPaid);
+            if (aadharFile) formData.append('AadharImage', aadharFile);
+
+            try {
+                let res;
+                if (mode === 'create') {
+                    res = await fetch(API_BASE, { method: 'POST', body: formData });
+                } else {
+                    const editId = document.getElementById('editingId').value;
+                    res = await fetch(`${API_BASE}/${encodeURIComponent(editId)}`, { method: 'PUT', body: formData });
+                }
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Operation failed');
+                showToast(mode === 'create' ? 'User created!' : 'User updated!', 'success');
+                closeFormModal();
+                await loadUsers();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ─── Helpers ─────────────────────────────────────────
+        function updateIdPreview() {
+            const s = document.getElementById('inputSurname').value.trim();
+            const n = document.getElementById('inputName').value.trim();
+            document.getElementById('idPreviewText').textContent = (s || n) ? `${s}${n}` : '--';
+        }
+
+        function validatePhoneInput(input) {
+            input.value = input.value.replace(/\D/g, '').slice(0, 10);
+            if (input.value.length === 10) document.getElementById('phoneGroup').classList.remove('has-error');
+        }
+
+        function filterAlpha(input) {
+            input.value = input.value.replace(/[^a-zA-Z]/g, '');
+        }
+
+        function clearFormErrors() {
+            document.querySelectorAll('.form-group').forEach(g => g.classList.remove('has-error'));
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'success') {
+            const t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            t.textContent = message;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        // Close modals on backdrop click
+        ['formModal', 'detailsModal', 'confirmModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

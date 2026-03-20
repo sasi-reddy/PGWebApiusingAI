@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.db
+*.user
+*.suo
+*.log
+
+## Uploads
+Uploads/
+
+## IDE
+.vs/
+.vscode/
+*.swp
+
+## OS
+Thumbs.db
+.DS_Store
